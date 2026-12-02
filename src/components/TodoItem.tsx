@@ -1,9 +1,9 @@
-// src/components/TodoItem.tsx
 import type { Task, Priority } from "../types";
-import styles from "../styles/TodoItem.module.css";
-
+import style from "../styles/TodoItem.module.css";
 interface TodoItemProps {
   task: Task;
+  onToggleTask: (id: number | string) => void;
+  onDeleteTask: (id: number | string) => void;
 }
 
 const PRIORITY_LABELS: Record<Priority, string> = {
@@ -12,62 +12,67 @@ const PRIORITY_LABELS: Record<Priority, string> = {
   high: "Високий",
 };
 
-export function TodoItem({ task }: TodoItemProps) {
-  const isOverdue = Boolean(task.isOverdue && !task.completed);
+const TODAY_STRING = new Date().toISOString().slice(0, 10);
+
+export function TodoItem({ task, onToggleTask, onDeleteTask }: TodoItemProps) {
+
+  const isOverdue = Boolean(
+    task.isOverdue ??
+    (!task.completed && task.date && task.date < TODAY_STRING)
+  );
 
   const itemClasses = [
-    styles["todo-item"],
-    styles[`todo-item--${task.priority}`],
-    task.completed ? styles["todo-item--completed"] : "",
-    isOverdue ? styles["todo-item--overdue"] : "",
+    style["todo-item"],
+    `todo-item--${task.priority}`,
+    task.completed ? style["todo-item--completed"] : "",
+    isOverdue ? style["todo-item--overdue"] : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
     <li className={itemClasses}>
+      {/* Чекбокс виконання */}
       <label
-        className={styles["todo-item__checkbox-label"]}
-        title={task.completed ? "Виконано" : "Позначити як виконане"}
+        className={style["todo-item__checkbox-label"]}
+        title={task.completed ? "Позначити як невиконане" : "Позначити як виконане"}
       >
         <input
           type="checkbox"
-          className={styles["todo-item__checkbox"]}
-          defaultChecked={task.completed}
+          className={style["todo-item__checkbox"]}
+          checked={task.completed}
+          onChange={() => onToggleTask(task.id)}
         />
       </label>
 
-      <div className={styles["todo-item__content"]}>
-        <p className={styles["todo-item__text"]}>{task.text}</p>
-        <div className={styles["todo-item__meta"]}>
-          <span
-            className={`${styles["todo-item__badge"]} ${
-              styles[`todo-item__badge--${task.priority}`]
-            }`}
-          >
+      {/* Текстовий вміст та метадані */}
+      <div className={style["todo-item__content"]}>
+        <p className={style["todo-item__text"]}>{task.text}</p>
+        <div className={style["todo-item__meta"]}>
+          <span className={style[`todo-item__badge todo-item__badge--${task.priority}`]}>
             {PRIORITY_LABELS[task.priority]}
           </span>
+
           {task.date && (
             <span
-              className={`${styles["todo-item__date"]} ${
-                isOverdue ? styles["todo-item__date--overdue"] : ""
-              }`}
+              className={style[`todo-item__date ${isOverdue ? "todo-item__date--overdue" : ""
+                }`]}
             >
               📅 {task.date}
               {isOverdue && (
-                <span className={styles["todo-item__overdue-alert"]}>
-                  ⚠️ Прострочено
-                </span>
+                <span className={style["todo-item__overdue-alert"]}>⚠️ Прострочено</span>
               )}
             </span>
           )}
         </div>
       </div>
 
+      {/* Кнопка видалення завдання */}
       <button
         type="button"
-        className={styles["todo-item__delete-btn"]}
+        className={style["todo-item__delete-btn"]}
         title="Видалити завдання"
+        onClick={() => onDeleteTask(task.id)}
       >
         🗑️
       </button>
