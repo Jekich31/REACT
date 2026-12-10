@@ -1,0 +1,25 @@
+{
+  "notes": [
+    {
+      "id": "note-2",
+      "content": "Розібрати useQuery",
+      "completed": false
+    },
+    {
+      "id": "note-3",
+      "content": "Підключити shadcn/ui",
+      "completed": false
+    },
+    {
+      "content": "sada",
+      "completed": false,
+      "id": "AGOLfyNBI4w"
+    },
+    {
+      "content": "asdasd",
+      "completed": false,
+      "id": "Sb9YejyGv_o"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
